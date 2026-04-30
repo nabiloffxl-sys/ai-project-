@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PulmoTrack Pro – Advanced Asthma Management</title>
+<style>
+:root {
+  --bg: #0b0f1a;
+  --surface: #131929;
+  --surface2: #1a2235;
+  --surface3: #202d42;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --cyan: #00d4ff;
+  --cyan-dim: rgba(0,212,255,0.15);
+  --cyan-glow: rgba(0,212,255,0.3);
+  --green: #00e5a0;
+  --green-dim: rgba(0,229,160,0.12);
+  --amber: #ffb347;
+  --amber-dim: rgba(255,179,71,0.12);
+  --red: #ff5c7a;
+  --red-dim: rgba(255,92,122,0.12);
+  --violet: #a78bfa;
+  --text: #e8edf5;
+  --text-muted: #7a8aa0;
+  --text-dim: #4a5568;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+.bg-grid { position: fixed; inset: 0; background-image: linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; z-index: 0; }
+.bg-orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.orb { position: absolute; border-radius: 50%; filter: blur(100px); animation: orbDrift 15s ease-in-out infinite alternate; }
+.orb1 { width: 500px; height: 500px; background: rgba(0,212,255,0.06); top: -150px; left: -100px; }
+.orb2 { width: 400px; height: 400px; background: rgba(0,229,160,0.05); bottom: -100px; right: -80px; animation-delay: 5s; }
+.orb3 { width: 300px; height: 300px; background: rgba(167,139,250,0.05); top: 40%; left: 50%; animation-delay: 10s; }
+@keyframes orbDrift { from{transform:translate(0,0)} to{transform:translate(40px,30px)} }
+.app-shell { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+.sidebar { width: 240px; min-height: 100vh; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 24px 0; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.sidebar-logo { padding: 0 20px 28px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.logo-mark { width: 40px; height: 40px; background: linear-gradient(135deg, var(--cyan), var(--green)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 10px; box-shadow: 0 0 20px var(--cyan-glow); }
+.logo-text { font-size: 16px; font-weight: 700; color: var(--text); }
+.logo-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.nav-section { padding: 0 12px; margin-bottom: 8px; }
+.nav-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim); padding: 0 8px; margin-bottom: 4px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--text-muted); transition: all 0.2s; margin-bottom: 2px; border: 1px solid transparent; }
+.nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--cyan-dim); color: var(--cyan); border-color: rgba(0,212,255,0.2); }
+.sidebar-footer { margin-top: auto; padding: 16px 20px 0; border-top: 1px solid var(--border); }
+.pef-mini { background: var(--surface2); border-radius: 10px; padding: 12px; text-align: center; }
+.pef-mini-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.pef-mini-val { font-size: 22px; font-weight: 700; color: var(--green); }
+.pef-mini-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+.main { flex: 1; overflow-y: auto; padding: 28px; }
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+.page-title { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+.page-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+.btn { padding: 10px 18px; border-radius: 10px; border: none; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+.btn-primary { background: linear-gradient(135deg, #0095b8, var(--cyan)); color: #000; box-shadow: 0 4px 16px var(--cyan-glow); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 24px var(--cyan-glow); }
+.btn-outline { background: transparent; border: 1px solid var(--border2); color: var(--text-muted); }
+.btn-outline:hover { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim); }
+.btn-danger { background: var(--red-dim); border: 1px solid rgba(255,92,122,0.3); color: var(--red); }
+.view { display: none; }
+.view.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; position: relative; overflow: hidden; }
+.stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; border-radius: 16px 16px 0 0; }
+.stat-card.cyan::before { background: linear-gradient(90deg, transparent, var(--cyan), transparent); }
+.stat-card.green::before { background: linear-gradient(90deg, transparent, var(--green), transparent); }
+.stat-card.amber::before { background: linear-gradient(90deg, transparent, var(--amber), transparent); }
+.stat-card.red::before { background: linear-gradient(90deg, transparent, var(--red), transparent); }
+.stat-icon { font-size: 22px; margin-bottom: 10px; }
+.stat-num { font-size: 30px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+.stat-num.cyan { color: var(--cyan); } .stat-num.green { color: var(--green); } .stat-num.amber { color: var(--amber); } .stat-num.red { color: var(--red); }
+.stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+.stat-change { font-size: 11px; margin-top: 6px; color: var(--text-muted); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 18px; }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.card-title { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.grid-65-35 { display: grid; grid-template-columns: 65fr 35fr; gap: 18px; }
+.form-section { margin-bottom: 24px; }
+.form-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cyan); margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--cyan-dim); display: flex; align-items: center; gap: 6px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field.full { grid-column: 1 / -1; }
+label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); }
+input[type=text], input[type=number], input[type=date], input[type=time], select, textarea { font-family: inherit; font-size: 13.5px; padding: 10px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); outline: none; transition: border-color 0.2s, box-shadow 0.2s; -webkit-appearance: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,212,255,0.1); }
+select option { background: var(--surface2); }
+textarea { resize: vertical; min-height: 80px; }
+.slider-wrap { display: flex; align-items: center; gap: 12px; }
+input[type=range] { flex: 1; -webkit-appearance: none; height: 6px; border-radius: 4px; background: var(--surface3); border: none; box-shadow: none; outline: none; padding: 0; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--cyan); cursor: pointer; box-shadow: 0 0 8px var(--cyan-glow); border: 2px solid var(--bg); }
+.slider-val { min-width: 36px; text-align: center; font-size: 16px; font-weight: 700; color: var(--cyan); }
+.chip-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip { padding: 6px 13px; border-radius: 100px; border: 1px solid var(--border); background: var(--surface2); font-size: 12.5px; font-weight: 500; cursor: pointer; transition: all 0.18s; color: var(--text-muted); user-select: none; }
+.chip:hover { border-color: var(--cyan); color: var(--cyan); }
+.chip.sel-cyan { background: var(--cyan-dim); border-color: rgba(0,212,255,0.4); color: var(--cyan); }
+.chip.sel-red { background: var(--red-dim); border-color: rgba(255,92,122,0.4); color: var(--red); }
+.chip.sel-amber { background: var(--amber-dim); border-color: rgba(255,179,71,0.4); color: var(--amber); }
+.chip.sel-green { background: var(--green-dim); border-color: rgba(0,229,160,0.4); color: var(--green); }
+.risk-meter { display: flex; gap: 4px; margin-top: 8px; }
+.risk-seg { height: 8px; flex: 1; border-radius: 4px; background: var(--surface3); transition: background 0.4s; }
+.risk-seg.active-green { background: var(--green); }
+.risk-seg.active-amber { background: var(--amber); }
+.risk-seg.active-red { background: var(--red); }
+.zone-indicator { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 100px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.zone-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,229,160,0.3); }
+.zone-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,179,71,0.3); }
+.zone-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,92,122,0.3); }
+.med-item { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; }
+.med-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border2); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all 0.2s; flex-shrink: 0; }
+.med-check.checked { background: var(--green); border-color: var(--green); color: #000; }
+.med-name { font-size: 13px; font-weight: 600; }
+.med-dose { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+.med-time { font-size: 11px; color: var(--text-dim); margin-left: auto; }
+.alert-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 12px; margin-bottom: 10px; border: 1px solid; }
+.alert-item.red { background: var(--red-dim); border-color: rgba(255,92,122,0.25); }
+.alert-item.amber { background: var(--amber-dim); border-color: rgba(255,179,71,0.25); }
+.alert-item.green { background: var(--green-dim); border-color: rgba(0,229,160,0.25); }
+.alert-icon { font-size: 18px; flex-shrink: 0; }
+.alert-title { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.alert-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+.log-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+.log-row:hover { border-color: var(--cyan); }
+.log-date { font-size: 12px; color: var(--text-muted); min-width: 90px; }
+.log-sev-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 100px; min-width: 60px; text-align: center; }
+.log-triggers { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; }
+.log-tag { font-size: 11px; padding: 2px 8px; border-radius: 100px; background: rgba(0,212,255,0.08); color: var(--cyan); border: 1px solid rgba(0,212,255,0.15); }
+.log-pef { font-size: 12px; color: var(--text-muted); min-width: 70px; text-align: right; }
+.ai-result { display: none; }
+.ai-result.visible { display: block; animation: fadeIn 0.4s ease; }
+.ai-header { background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,229,160,0.08)); border: 1px solid rgba(0,212,255,0.2); border-radius: 14px; padding: 18px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+.ai-avatar { width: 40px; height: 40px; background: linear-gradient(135deg, var(--cyan), var(--green)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.ai-title { font-size: 15px; font-weight: 700; }
+.ai-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.ai-body { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.ai-tip { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.6; color: var(--text); }
+.ai-tip:last-child { border-bottom: none; }
+.ai-bullet { color: var(--cyan); font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.heatmap-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
+.heatmap-cell { aspect-ratio: 1; border-radius: 4px; background: var(--surface3); cursor: pointer; transition: transform 0.15s; }
+.heatmap-cell:hover { transform: scale(1.3); z-index: 2; }
+.heatmap-cell.h0 { background: var(--surface3); }
+.heatmap-cell.h1 { background: rgba(0,229,160,0.3); }
+.heatmap-cell.h2 { background: rgba(255,179,71,0.4); }
+.heatmap-cell.h3 { background: rgba(255,92,122,0.5); }
+.profile-avatar { width: 64px; height: 64px; background: linear-gradient(135deg, var(--cyan), var(--violet)); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 12px; }
+.inner-tabs { display: flex; gap: 6px; background: var(--surface2); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+.inner-tab { flex: 1; padding: 7px 12px; border: none; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 8px; transition: all 0.2s; }
+.inner-tab.active { background: var(--surface3); color: var(--cyan); }
+.weather-banner { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+.weather-item { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-muted); }
+.weather-item strong { color: var(--text); font-weight: 600; }
+.weather-divider { width: 1px; height: 16px; background: var(--border); }
+.breathe-circle { width: 140px; height: 140px; border-radius: 50%; border: 3px solid var(--cyan); display: flex; align-items: center; justify-content: center; flex-direction: column; margin: 20px auto; cursor: pointer; box-shadow: 0 0 30px var(--cyan-dim); }
+.breathe-circle.inhale { animation: breatheIn 4s ease-in-out forwards; }
+.breathe-circle.exhale { animation: breatheOut 6s ease-in-out forwards; }
+@keyframes breatheIn { to { transform: scale(1.3); box-shadow: 0 0 60px var(--cyan-glow); } }
+@keyframes breatheOut { to { transform: scale(0.9); box-shadow: 0 0 10px var(--cyan-dim); } }
+.breathe-text { font-size: 14px; font-weight: 700; color: var(--cyan); }
+.breathe-count { font-size: 28px; font-weight: 700; }
+.emergency-card { background: var(--red-dim); border: 1px solid rgba(255,92,122,0.3); border-radius: 14px; padding: 20px; text-align: center; }
+.emergency-num { font-size: 36px; font-weight: 700; color: var(--red); letter-spacing: 2px; }
+.pulse-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+@keyframes pulse { 70%{box-shadow:0 0 0 8px rgba(0,229,160,0)} 100%{box-shadow:0 0 0 0 rgba(0,229,160,0)} }
+.tag { font-size: 11px; padding: 3px 9px; border-radius: 100px; }
+.tag-cyan { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(0,212,255,0.2); }
+.tag-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,179,71,0.2); }
+.tag-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,92,122,0.2); }
+.tag-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,229,160,0.2); }
+.divider { height: 1px; background: var(--border); margin: 18px 0; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 4px; }
+@media(max-width:900px){ .sidebar{width:200px} .stats-grid{grid-template-columns:1fr 1fr} .grid-2{grid-template-columns:1fr} .grid-65-35{grid-template-columns:1fr} }
+@media(max-width:700px){ .app-shell{flex-direction:column} .sidebar{width:100%;height:auto;min-height:unset;position:relative;flex-direction:row;flex-wrap:wrap;padding:12px;gap:6px} .sidebar-logo{display:none} .sidebar-footer{display:none} .nav-section{padding:0} .nav-label{display:none} .main{padding:16px} .stats-grid{grid-template-columns:1fr 1fr} .form-grid{grid-template-columns:1fr} .form-grid-3{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">🫁</div>
+      <div class="logo-text">PulmoTrack Pro</div>
+      <div class="logo-sub">Advanced Asthma Management</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" onclick="showView('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</div>
+      <div class="nav-item" onclick="showView('log',this)"><span class="nav-icon">📋</span> Log Entry</div>
+    </div>
+    <div class="nav-section" style="margin-top:8px;">
+      <div class="nav-label">Tracking</div>
+      <div class="nav-item" onclick="showView('pef',this)"><span class="nav-icon">💨</span> PEF Monitor</div>
+      <div class="nav-item" onclick="showView('medications',this)"><span class="nav-icon">💊</span> Medications</div>
+      <div class="nav-item" onclick="showView('history',this)"><span class="nav-icon">📅</span> History</div>
+      <div class="nav-item" onclick="showView('triggers',this)"><span class="nav-icon">⚠️</span> Trigger Analysis</div>
+    </div>
+    <div class="nav-section" style="margin-top:8px;">
+      <div class="nav-label">Wellness</div>
+      <div class="nav-item" onclick="showView('breathing',this)"><span class="nav-icon">🧘</span> Breathing Coach</div>
+      <div class="nav-item" onclick="showView('reports',this)"><span class="nav-icon">📄</span> Reports</div>
+      <div class="nav-item" onclick="showView('profile',this)"><span class="nav-icon">👤</span> My Profile</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="pef-mini">
+        <div class="pef-mini-label">Last PEF Reading</div>
+        <div class="pef-mini-val" id="sidebar-pef">– L/min</div>
+        <div class="pef-mini-sub" id="sidebar-zone">No readings yet</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Good morning 👋</div>
+          <div class="page-sub" id="dash-date"></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" onclick="showView('breathing',document.querySelectorAll('.nav-item')[6])">🧘 Breathe</button>
+          <button class="btn btn-primary" onclick="showView('log',document.querySelectorAll('.nav-item')[1])">+ Log Entry</button>
+        </div>
+      </div>
+      <div class="weather-banner">
+        <span style="font-size:20px">🌤️</span>
+        <div class="weather-item"><span>AQI</span><strong id="dash-aqi" style="color:var(--green)">–</strong></div>
+        <div class="weather-divider"></div>
+        <div class="weather-item"><span>Pollen</span><strong id="dash-pollen" style="color:var(--amber)">–</strong></div>
+        <div class="weather-divider"></div>
+        <div class="weather-item"><span>Humidity</span><strong id="dash-humidity">–</strong></div>
+        <div class="weather-divider"></div>
+        <div class="weather-item"><span>Today's Risk</span><strong id="dash-risk">–</strong></div>
+        <span class="pulse-dot" style="margin-left:auto"></span>
+        <span style="font-size:11px;color:var(--text-dim)">Live</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card cyan"><div class="stat-icon">📋</div><div class="stat-num cyan" id="s-logs">0</div><div class="stat-label">Total Logs</div><div class="stat-change" id="s-logs-sub">Start logging today</div></div>
+        <div class="stat-card green"><div class="stat-icon">💨</div><div class="stat-num green" id="s-pef">–</div><div class="stat-label">Avg PEF (L/min)</div><div class="stat-change" id="s-pef-sub">No PEF data</div></div>
+        <div class="stat-card amber"><div class="stat-icon">⚡</div><div class="stat-num amber" id="s-sev">–</div><div class="stat-label">Avg Severity</div><div class="stat-change" id="s-sev-sub">Across all logs</div></div>
+        <div class="stat-card red"><div class="stat-icon">💊</div><div class="stat-num red" id="s-rescue">0</div><div class="stat-label">Rescue Uses (7d)</div><div class="stat-change" id="s-rescue-sub">Past 7 days</div></div>
+      </div>
+      <div class="grid-65-35">
+        <div>
+          <div class="card">
+            <div class="card-header"><div class="card-title"><span>📈</span> Symptom Severity Trend</div><div class="tag tag-cyan">Last 14 logs</div></div>
+            <canvas id="trend-chart" height="160"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title"><span>🔥</span> Activity Heatmap</div><div class="tag tag-cyan">Last 28 days</div></div>
+            <div style="display:flex;gap:12px;margin-bottom:8px;font-size:11px;color:var(--text-muted);align-items:center;">
+              <div style="display:flex;align-items:center;gap:4px;"><div style="width:10px;height:10px;border-radius:2px;background:var(--surface3)"></div> No log</div>
+              <div style="display:flex;align-items:center;gap:4px;"><div style="width:10px;height:10px;border-radius:2px;background:rgba(0,229,160,0.3)"></div> Low</div>
+              <div style="display:flex;align-items:center;gap:4px;"><div style="width:10px;height:10px;border-radius:2px;background:rgba(255,179,71,0.4)"></div> Medium</div>
+              <div style="display:flex;align-items:center;gap:4px;"><div style="width:10px;height:10px;border-radius:2px;background:rgba(255,92,122,0.5)"></div> High</div>
+            </div>
+            <div class="heatmap-grid" id="heatmap"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px;">🚨 Alerts</div>
+            <div id="alerts-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px;">💊 Today's Meds</div>
+            <div id="today-meds-list"><div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">No medications added.</div></div>
+          </div>
+          <div class="emergency-card">
+            <div style="font-size:13px;color:var(--red);font-weight:700;margin-bottom:4px;">🚨 Emergency</div>
+            <div class="emergency-num">911</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">If you can't breathe, call immediately</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOG ENTRY -->
+    <div class="view" id="view-log">
+      <div class="page-header">
+        <div><div class="page-title">📋 Log Entry</div><div class="page-sub">Record your symptoms, environment and measurements</div></div>
+      </div>
+      <div class="grid-65-35">
+        <div>
+          <div class="card">
+            <div class="form-section">
+              <div class="form-section-title">🕐 Time & Context</div>
+              <div class="form-grid-3">
+                <div class="field"><label>Date</label><input type="date" id="l-date"></div>
+                <div class="field"><label>Time</label><input type="time" id="l-time"></div>
+                <div class="field"><label>Period</label><select id="l-period"><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Night</option></select></div>
+              </div>
+            </div>
+            <div class="form-section">
+              <div class="form-section-title">😮‍💨 Symptoms</div>
+              <div class="field" style="margin-bottom:14px;">
+                <label>Overall Severity (1–10)</label>
+                <div class="slider-wrap"><input type="range" id="l-severity" min="1" max="10" value="3" oninput="updateSev(this)"><span class="slider-val" id="l-sev-val">3</span></div>
+                <div class="risk-meter" id="risk-meter"><div class="risk-seg"></div><div class="risk-seg"></div><div class="risk-seg"></div><div class="risk-seg"></div><div class="risk-seg"></div><div class="risk-seg"></div><div class="risk-seg"></div><div class="risk-seg"></div><div class="risk-seg"></div><div class="risk-seg"></div></div>
+              </div>
+              <div class="field">
+                <label>Active Symptoms</label>
+                <div class="chip-grid" id="symptom-chips">
+                  <div class="chip" onclick="toggle(this,'sel-red')">😮‍💨 Breathlessness</div>
+                  <div class="chip" onclick="toggle(this,'sel-red')">🫁 Wheezing</div>
+                  <div class="chip" onclick="toggle(this,'sel-red')">💢 Chest Tightness</div>
+                  <div class="chip" onclick="toggle(this,'sel-red')">🤧 Coughing</div>
+                  <div class="chip" onclick="toggle(this,'sel-amber')">😴 Fatigue</div>
+                  <div class="chip" onclick="toggle(this,'sel-amber')">😪 Night Waking</div>
+                  <div class="chip" onclick="toggle(this,'sel-amber')">🤒 Mucus/Phlegm</div>
+                  <div class="chip" onclick="toggle(this,'sel-amber')">😵 Dizziness</div>
+                  <div class="chip" onclick="toggle(this,'sel-cyan')">😟 Anxiety</div>
+                  <div class="chip" onclick="toggle(this,'sel-cyan')">🫀 Rapid HR</div>
+                </div>
+              </div>
+            </div>
+            <div class="form-section">
+              <div class="form-section-title">⚠️ Triggers</div>
+              <div class="chip-grid" id="trigger-chips">
+                <div class="chip" onclick="toggle(this,'sel-amber')">🌼 Pollen</div>
+                <div class="chip" onclick="toggle(this,'sel-amber')">🌫️ Dust</div>
+                <div class="chip" onclick="toggle(this,'sel-amber')">🚬 Smoke</div>
+                <div class="chip" onclick="toggle(this,'sel-amber')">🐱 Pet Dander</div>
+                <div class="chip" onclick="toggle(this,'sel-amber')">🌬️ Cold Air</div>
+                <div class="chip" onclick="toggle(this,'sel-amber')">🏃 Exercise</div>
+                <div class="chip" onclick="toggle(this,'sel-amber')">😰 Stress</div>
+                <div class="chip" onclick="toggle(this,'sel-amber')">🍄 Mold</div>
+                <div class="chip" onclick="toggle(this,'sel-amber')">🌸 Perfume</div>
+                <div class="chip" onclick="toggle(this,'sel-amber')">🏭 Air Pollution</div>
+                <div class="chip" onclick="toggle(this,'sel-amber')">🍜 Food Allergy</div>
+                <div class="chip" onclick="toggle(this,'sel-amber')">💊 NSAID/Aspirin</div>
+                <div class="chip" onclick="toggle(this,'sel-amber')">🥶 GERD/Reflux</div>
+                <div class="chip" onclick="toggle(this,'sel-amber')">🌧️ Weather Change</div>
+                <div class="chip" onclick="toggle(this,'sel-amber')">🧪 Chemicals</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="form-section">
+              <div class="form-section-title">🌍 Environment & Activity</div>
+              <div class="form-grid">
+                <div class="field"><label>Location</label><select id="l-location"><option>🏠 Home (indoors)</option><option>🏢 Work/School</option><option>🌳 Outdoors</option><option>🚗 In a vehicle</option><option>🏥 Medical facility</option><option>🛒 Shopping center</option></select></div>
+                <div class="field"><label>Weather</label><select id="l-weather"><option>☀️ Sunny & dry</option><option>🌥️ Partly cloudy</option><option>🌧️ Rainy / humid</option><option>❄️ Cold & dry</option><option>🌬️ Windy</option><option>🌫️ Foggy / smoggy</option><option>🌩️ Thunderstorm</option></select></div>
+                <div class="field"><label>Temperature (°C)</label><input type="number" id="l-temp" placeholder="e.g. 22"></div>
+                <div class="field"><label>Humidity (%)</label><input type="number" id="l-humidity" placeholder="e.g. 60"></div>
+                <div class="field"><label>Physical Activity</label><select id="l-activity"><option>😴 Rest / sleeping</option><option>🪑 Sedentary</option><option>🚶 Light walking</option><option>🏋️ Moderate exercise</option><option>🏃 Intense exercise</option></select></div>
+                <div class="field"><label>Sleep Quality</label><select id="l-sleep"><option>😴 Excellent (7–9 hrs)</option><option>😊 Good (6–7 hrs)</option><option>😐 Fair (5–6 hrs)</option><option>😟 Poor (&lt;5 hrs)</option><option>😵 Woken by symptoms</option></select></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="form-section">
+              <div class="form-section-title">💊 Medication Use</div>
+              <div class="form-grid">
+                <div class="field"><label>Rescue Inhaler Used?</label><select id="l-rescue"><option>No</option><option>Yes – 1 puff</option><option>Yes – 2 puffs</option><option>Yes – 3+ puffs</option></select></div>
+                <div class="field"><label>Controller Med Taken?</label><select id="l-controller"><option>Yes – on schedule</option><option>Yes – late</option><option>No – forgot</option><option>N/A</option></select></div>
+                <div class="field"><label>Oral Steroids?</label><select id="l-steroids"><option>No</option><option>Yes</option></select></div>
+                <div class="field"><label>Other Meds</label><input type="text" id="l-other-med" placeholder="e.g. antihistamine"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="field"><label>Additional Notes</label><textarea id="l-notes" placeholder="Describe your experience…" style="min-height:80px;"></textarea></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="form-section">
+              <div class="form-section-title">💨 PEF Reading</div>
+              <div class="field" style="margin-bottom:12px;"><label>Peak Flow (L/min)</label><input type="number" id="l-pef" placeholder="e.g. 450" oninput="updatePEFZone()"></div>
+              <div id="pef-zone-display" style="display:none;">
+                <div class="zone-indicator" id="pef-zone-badge"></div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:8px;" id="pef-zone-desc"></div>
+              </div>
+              <div class="divider"></div>
+              <div class="field" style="margin-bottom:8px;"><label>SpO₂ (%)</label><input type="number" id="l-spo2" placeholder="e.g. 98"></div>
+              <div class="field"><label>Heart Rate (bpm)</label><input type="number" id="l-hr" placeholder="e.g. 78"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="form-section">
+              <div class="form-section-title">😊 Wellbeing</div>
+              <div class="field" style="margin-bottom:14px;"><label>Mood (1–10)</label><div class="slider-wrap"><input type="range" id="l-mood" min="1" max="10" value="7" oninput="this.nextElementSibling.textContent=this.value"><span class="slider-val">7</span></div></div>
+              <div class="field" style="margin-bottom:14px;"><label>Stress (1–10)</label><div class="slider-wrap"><input type="range" id="l-stress" min="1" max="10" value="3" oninput="this.nextElementSibling.textContent=this.value"><span class="slider-val">3</span></div></div>
+              <div class="field"><label>Energy (1–10)</label><div class="slider-wrap"><input type="range" id="l-energy" min="1" max="10" value="7" oninput="this.nextElementSibling.textContent=this.value"><span class="slider-val">7</span></div></div>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;padding:14px;font-size:14px;justify-content:center;border-radius:12px;" onclick="submitLog()">📊 Analyze & Save Entry</button>
+        </div>
+      </div>
+      <div class="ai-result" id="ai-result">
+        <div class="ai-header">
+          <div class="ai-avatar">📊</div>
+          <div>
+            <div class="ai-title">Smart Health Analysis</div>
+            <div class="ai-subtitle">Personalized insights based on your data</div>
+          </div>
+          <div id="ai-risk-badge" style="margin-left:auto;"></div>
+        </div>
+        <div class="ai-body" id="ai-body"></div>
+      </div>
+    </div>
+
+    <!-- PEF -->
+    <div class="view" id="view-pef">
+      <div class="page-header"><div><div class="page-title">💨 PEF Monitor</div><div class="page-sub">Track your Peak Expiratory Flow over time</div></div></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px;">📐 Personal Best Setup</div>
+          <div class="field" style="margin-bottom:12px;"><label>My Personal Best PEF (L/min)</label><input type="number" id="pef-best" placeholder="e.g. 500" oninput="savePEFBest(this.value)"></div>
+          <div style="background:var(--surface2);border-radius:10px;padding:14px;font-size:12.5px;line-height:1.8;color:var(--text-muted);">
+            <strong style="color:var(--text)">Traffic Light Zones</strong><br>
+            <span style="color:var(--green)">🟢 Green</span> ≥80% — well controlled<br>
+            <span style="color:var(--amber)">🟡 Yellow</span> 50–79% — caution<br>
+            <span style="color:var(--red)">🔴 Red</span> &lt;50% — emergency
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px;">💨 Log PEF Reading</div>
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div class="field"><label>PEF Value (L/min)</label><input type="number" id="pef-val" placeholder="e.g. 420"></div>
+            <div class="field"><label>Reading Type</label><select id="pef-type"><option>Morning</option><option>Evening</option><option>Post-exercise</option><option>During attack</option><option>Post-medication</option></select></div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="logPEF()">💾 Save PEF Reading</button>
+          <div id="pef-zone-result" style="margin-top:12px;"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📈 PEF Trend</div></div>
+        <canvas id="pef-chart" height="180"></canvas>
+        <div id="pef-history" style="margin-top:16px;"></div>
+      </div>
+    </div>
+
+    <!-- MEDICATIONS -->
+    <div class="view" id="view-medications">
+      <div class="page-header">
+        <div><div class="page-title">💊 Medications</div><div class="page-sub">Manage your medication schedule</div></div>
+        <button class="btn btn-primary" onclick="showAddMed()">+ Add Medication</button>
+      </div>
+      <div id="add-med-form" style="display:none;">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px;">➕ New Medication</div>
+          <div class="form-grid-3" style="margin-bottom:12px;">
+            <div class="field"><label>Name</label><input type="text" id="med-name" placeholder="e.g. Salbutamol"></div>
+            <div class="field"><label>Type</label><select id="med-type"><option>🚑 Rescue Inhaler</option><option>🛡️ Controller</option><option>💊 Oral Medication</option><option>🩹 Biologics</option><option>🌿 Supplement</option></select></div>
+            <div class="field"><label>Dose</label><input type="text" id="med-dose" placeholder="e.g. 200mcg"></div>
+            <div class="field"><label>Frequency</label><select id="med-freq"><option>Once daily</option><option>Twice daily</option><option>Three times daily</option><option>As needed (PRN)</option><option>Weekly</option></select></div>
+            <div class="field"><label>Time(s)</label><input type="text" id="med-times" placeholder="e.g. 8am, 8pm"></div>
+            <div class="field"><label>Doctor</label><input type="text" id="med-doctor" placeholder="e.g. Dr. Smith"></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" onclick="saveMedication()">💾 Save</button>
+            <button class="btn btn-outline" onclick="document.getElementById('add-med-form').style.display='none'">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div id="meds-list"><div class="card" style="text-align:center;padding:40px;color:var(--text-muted);"><div style="font-size:40px;margin-bottom:12px;">💊</div>No medications added yet.</div></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="view" id="view-history">
+      <div class="page-header">
+        <div><div class="page-title">📅 Log History</div><div class="page-sub">Browse all past entries</div></div>
+        <select id="hist-filter" onchange="renderHistory()" style="font-size:12px;padding:8px 12px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text);">
+          <option value="all">All entries</option>
+          <option value="high">High severity (7+)</option>
+          <option value="rescue">Rescue used</option>
+        </select>
+      </div>
+      <div class="card"><div id="history-list"><div style="text-align:center;padding:40px;color:var(--text-muted);">No logs yet.</div></div></div>
+    </div>
+
+    <!-- TRIGGERS -->
+    <div class="view" id="view-triggers">
+      <div class="page-header"><div><div class="page-title">⚠️ Trigger Analysis</div><div class="page-sub">Pattern detection across your logs</div></div></div>
+      <div class="grid-2">
+        <div class="card"><div class="card-title" style="margin-bottom:16px;">🏆 Top Triggers</div><div id="top-triggers-list"><div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">Log entries to see patterns</div></div></div>
+        <div class="card"><div class="card-title" style="margin-bottom:16px;">⏰ By Time of Day</div><canvas id="time-chart" height="200"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">🌡️ Environment Correlations</div></div>
+        <div class="grid-3">
+          <div class="stat-card amber"><div class="stat-icon">🌡️</div><div class="stat-num amber" id="ec-temp">–</div><div class="stat-label">Avg Temp on Bad Days</div></div>
+          <div class="stat-card cyan"><div class="stat-icon">💧</div><div class="stat-num cyan" id="ec-hum">–</div><div class="stat-label">Avg Humidity on Bad Days</div></div>
+          <div class="stat-card red"><div class="stat-icon">🏃</div><div class="stat-num red" id="ec-act">–</div><div class="stat-label">Most Common Activity</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📋 Pattern Report</div><button class="btn btn-primary" onclick="generateTriggerReport()" style="font-size:12px;padding:8px 14px;">Generate Report</button></div>
+        <div id="trigger-ai-report" style="color:var(--text-muted);font-size:13px;">Click "Generate Report" for a personalized analysis of your trigger patterns.</div>
+      </div>
+    </div>
+
+    <!-- BREATHING -->
+    <div class="view" id="view-breathing">
+      <div class="page-header"><div><div class="page-title">🧘 Breathing Coach</div><div class="page-sub">Guided exercises to strengthen lung function</div></div></div>
+      <div class="grid-2">
+        <div class="card" style="text-align:center;">
+          <div class="card-title" style="justify-content:center;margin-bottom:8px;">🫁 4-7-8 Breathing</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Inhale 4s · Hold 7s · Exhale 8s</div>
+          <div class="breathe-circle" id="breathe-circle" onclick="startBreathing()">
+            <div class="breathe-text" id="breathe-label">TAP TO START</div>
+            <div class="breathe-count" id="breathe-count" style="display:none;"></div>
+          </div>
+          <div id="breathe-phase" style="font-size:13px;color:var(--text-muted);margin-bottom:12px;min-height:20px;"></div>
+          <div style="font-size:12px;color:var(--text-dim);">Cycles: <strong style="color:var(--cyan)" id="breathe-cycles">0</strong></div>
+          <button class="btn btn-outline" style="margin-top:12px;width:100%;justify-content:center;" onclick="stopBreathing()">⏹ Stop</button>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px;">📖 Exercises</div>
+          <div class="inner-tabs">
+            <button class="inner-tab active" onclick="switchExercise(this,'diaphragmatic')">Diaphragmatic</button>
+            <button class="inner-tab" onclick="switchExercise(this,'pursed')">Pursed Lip</button>
+            <button class="inner-tab" onclick="switchExercise(this,'box')">Box Breathing</button>
+          </div>
+          <div id="exercise-content" style="font-size:13px;line-height:1.8;color:var(--text-muted);">
+            <strong style="color:var(--text)">Diaphragmatic Breathing</strong><br>Strengthens your diaphragm and improves oxygen exchange.<br><br>
+            <strong style="color:var(--cyan)">How to do it:</strong><br>
+            1. Lie on your back, knees bent<br>2. One hand on chest, one on belly<br>3. Inhale through nose 3–4s, belly rises<br>4. Exhale through pursed lips 6–8s<br>5. Repeat 5–10 times, 2–3× daily<br><br>
+            <span style="color:var(--green)">✅ Best for:</span> Daily strengthening, recovery
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">💡 Emergency Tips – Acute Attack</div>
+        <div class="grid-3">
+          <div class="alert-item amber" style="flex-direction:column;text-align:center;"><div style="font-size:28px;margin-bottom:6px;">1️⃣</div><div class="alert-title">Stay Calm</div><div class="alert-desc">Sit upright, lean slightly forward. Focus on slow breathing.</div></div>
+          <div class="alert-item amber" style="flex-direction:column;text-align:center;"><div style="font-size:28px;margin-bottom:6px;">2️⃣</div><div class="alert-title">Use Rescue Inhaler</div><div class="alert-desc">1–2 puffs of salbutamol. Wait 1 min. Repeat if needed, up to 10 puffs.</div></div>
+          <div class="alert-item red" style="flex-direction:column;text-align:center;"><div style="font-size:28px;margin-bottom:6px;">3️⃣</div><div class="alert-title">Call 911 If Needed</div><div class="alert-desc">No improvement after 10 puffs? Blue lips? Can't speak? Call immediately.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="view" id="view-reports">
+      <div class="page-header">
+        <div><div class="page-title">📄 Reports</div><div class="page-sub">Generate summaries for your doctor</div></div>
+        <button class="btn btn-primary" onclick="generateReport()">📊 Generate Report</button>
+      </div>
+      <div class="grid-65-35">
+        <div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:16px;">📊 30-Day Summary</div>
+            <div class="grid-2" style="margin-bottom:18px;">
+              <div class="stat-card cyan"><div class="stat-num cyan" id="r-logs">0</div><div class="stat-label">Logs</div></div>
+              <div class="stat-card amber"><div class="stat-num amber" id="r-avg">–</div><div class="stat-label">Avg Severity</div></div>
+              <div class="stat-card red"><div class="stat-num red" id="r-attacks">0</div><div class="stat-label">High Severity Days</div></div>
+              <div class="stat-card green"><div class="stat-num green" id="r-rescue">0</div><div class="stat-label">Rescue Uses</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px;">📋 Clinical Summary</div>
+            <div id="ai-report-content" style="font-size:13px;color:var(--text-muted);line-height:1.7;">Click "Generate Report" to create a summary you can share with your doctor.</div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px;">👨‍⚕️ Doctor Info</div>
+            <div class="field" style="margin-bottom:10px;"><label>Doctor Name</label><input type="text" id="doc-name" placeholder="Dr. Smith"></div>
+            <div class="field" style="margin-bottom:10px;"><label>Next Appointment</label><input type="date" id="doc-appt"></div>
+            <div class="field"><label>Clinic / Hospital</label><input type="text" id="doc-clinic" placeholder="City Medical Center"></div>
+          </div>
+          <div class="emergency-card" style="margin-top:0;">
+            <div style="font-size:12px;color:var(--red);font-weight:700;margin-bottom:4px;">Emergency Services</div>
+            <div class="emergency-num">911</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="view" id="view-profile">
+      <div class="page-header">
+        <div><div class="page-title">👤 My Profile</div><div class="page-sub">Personal health information</div></div>
+        <button class="btn btn-primary" onclick="saveProfile()">💾 Save Profile</button>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div style="text-align:center;margin-bottom:20px;">
+            <div class="profile-avatar" style="margin:0 auto 10px;">🧑</div>
+            <div style="font-size:18px;font-weight:700;" id="profile-display-name">Your Name</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Asthma Patient</div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Full Name</label><input type="text" id="p-name" placeholder="John Doe"></div>
+            <div class="field"><label>Date of Birth</label><input type="date" id="p-dob"></div>
+            <div class="field"><label>Age</label><input type="number" id="p-age" placeholder="e.g. 32"></div>
+            <div class="field"><label>Gender</label><select id="p-gender"><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div>
+            <div class="field"><label>Weight (kg)</label><input type="number" id="p-weight" placeholder="e.g. 70"></div>
+            <div class="field"><label>Height (cm)</label><input type="number" id="p-height" placeholder="e.g. 170"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px;">🏥 Medical Information</div>
+          <div class="form-grid">
+            <div class="field"><label>Asthma Severity</label><select id="p-asthma"><option>Mild intermittent</option><option>Mild persistent</option><option>Moderate persistent</option><option>Severe persistent</option></select></div>
+            <div class="field"><label>Diagnosed Since</label><input type="number" id="p-since" placeholder="Year e.g. 2015"></div>
+            <div class="field full"><label>Known Allergies</label><input type="text" id="p-allergies" placeholder="e.g. peanuts, pollen"></div>
+            <div class="field full"><label>Other Conditions</label><input type="text" id="p-conditions" placeholder="e.g. eczema, GERD"></div>
+            <div class="field"><label>Personal Best PEF</label><input type="number" id="p-pef-best" placeholder="e.g. 500 L/min" oninput="savePEFBest(this.value);document.getElementById('pef-best').value=this.value"></div>
+            <div class="field"><label>Blood Type</label><select id="p-blood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option><option>Unknown</option></select></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+let logs = JSON.parse(localStorage.getItem('pt_logs')||'[]');
+let pefLogs = JSON.parse(localStorage.getItem('pt_pef')||'[]');
+let medications = JSON.parse(localStorage.getItem('pt_meds')||'[]');
+let profile = JSON.parse(localStorage.getItem('pt_profile')||'{}');
+let pefBest = parseFloat(localStorage.getItem('pt_pef_best')||'0');
+let trendChart, pefChart, timeChart;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const now = new Date();
+  document.getElementById('dash-date').textContent = now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('l-date').value = now.toISOString().split('T')[0];
+  document.getElementById('l-time').value = now.toTimeString().slice(0,5);
+  loadProfile();
+  updateDashboard();
+  updateSev(document.getElementById('l-severity'));
+  simulateWeather();
+  renderDashboardCharts();
+  updateSidebarPEF();
+});
+
+function simulateWeather() {
+  const r = Math.floor(Math.random()*3);
+  const aqis=['12 Good','45 Moderate','8 Excellent'];
+  const pollens=['Low','Moderate','High'];
+  const hums=['42%','58%','71%','35%'];
+  const risks=['<span style="color:var(--green)">Low</span>','<span style="color:var(--amber)">Moderate</span>','<span style="color:var(--green)">Low</span>'];
+  document.getElementById('dash-aqi').innerHTML=aqis[r];
+  document.getElementById('dash-pollen').textContent=pollens[r];
+  document.getElementById('dash-humidity').textContent=hums[Math.floor(Math.random()*4)];
+  document.getElementById('dash-risk').innerHTML=risks[r];
+}
+
+function showView(name, el) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(el) el.classList.add('active');
+  if(name==='history') renderHistory();
+  if(name==='dashboard'){updateDashboard();renderDashboardCharts();}
+  if(name==='triggers') renderTriggerView();
+  if(name==='pef') renderPEFView();
+  if(name==='medications') renderMedications();
+  if(name==='reports') updateReports();
+}
+
+function toggle(el, cls) {
+  const classes=['sel-cyan','sel-red','sel-amber','sel-green'];
+  const was=classes.some(c=>el.classList.contains(c));
+  classes.forEach(c=>el.classList.remove(c));
+  if(!was) el.classList.add(cls);
+}
+
+function getSelected(id) {
+  return [...document.querySelectorAll(`#${id} .chip`)].filter(c=>c.className.includes('sel-')).map(c=>c.textContent.trim());
+}
+
+function updateSev(el) {
+  const v=+el.value;
+  document.getElementById('l-sev-val').textContent=v;
+  document.querySelectorAll('#risk-meter .risk-seg').forEach((s,i)=>{
+    s.className='risk-seg';
+    if(i<v) s.classList.add(v<=3?'active-green':v<=6?'active-amber':'active-red');
+  });
+}
+
+function updatePEFZone() {
+  const val=+document.getElementById('l-pef').value;
+  if(!val||!pefBest){document.getElementById('pef-zone-display').style.display='none';return;}
+  const pct=val/pefBest;
+  const badge=document.getElementById('pef-zone-badge');
+  const desc=document.getElementById('pef-zone-desc');
+  document.getElementById('pef-zone-display').style.display='block';
+  if(pct>=0.8){badge.className='zone-indicator zone-green';badge.innerHTML='🟢 Green Zone';desc.textContent='Excellent! Lungs are working well.';}
+  else if(pct>=0.5){badge.className='zone-indicator zone-amber';badge.innerHTML='🟡 Yellow Zone';desc.textContent='Caution. Consider your controller medication.';}
+  else{badge.className='zone-indicator zone-red';badge.innerHTML='🔴 Red Zone';desc.textContent='Emergency! Use rescue inhaler and seek immediate care.';}
+}
+
+function savePEFBest(v){pefBest=parseFloat(v)||0;localStorage.setItem('pt_pef_best',v);}
+
+// ── SMART RULE-BASED ANALYSIS ──────────────────────
+function analyzeEntry(entry) {
+  const sev = entry.severity;
+  const syms = entry.symptoms;
+  const trigs = entry.triggers;
+  const tips = [];
+  let risk = 'low';
+
+  // Risk level
+  if (sev >= 7 || entry.steroids === 'Yes' || syms.some(s => s.includes('Breathlessness') || s.includes('Wheezing'))) risk = 'high';
+  else if (sev >= 4 || entry.rescue !== 'No' || syms.some(s => s.includes('Chest'))) risk = 'moderate';
+
+  // Severity assessment
+  if (sev <= 3) tips.push('Your symptoms are mild today. Keep up your routine and continue with your controller medication as prescribed.');
+  else if (sev <= 6) tips.push('Moderate symptoms detected. Monitor your breathing closely over the next few hours and avoid any known triggers.');
+  else tips.push('Severe symptoms recorded. Consider contacting your doctor today and ensure your rescue inhaler is within reach at all times.');
+
+  // Rescue inhaler
+  if (entry.rescue !== 'No') {
+    tips.push(`Rescue inhaler was used (${entry.rescue}). If you need it more than 2× a week, your asthma may not be well-controlled — discuss with your doctor.`);
+  }
+
+  // Controller
+  if (entry.controller === 'No – forgot') {
+    tips.push('You missed your controller medication. Taking it consistently every day is essential for long-term asthma control — try setting a daily reminder.');
+  }
+
+  // Trigger-specific advice
+  if (trigs.some(t => t.includes('Pollen'))) tips.push('Pollen was identified as a trigger. Check daily pollen forecasts, keep windows closed on high-pollen days, and consider antihistamines if prescribed.');
+  if (trigs.some(t => t.includes('Exercise'))) tips.push('Exercise-induced symptoms noted. Use your rescue inhaler 15 minutes before physical activity and warm up gradually.');
+  if (trigs.some(t => t.includes('Stress'))) tips.push('Stress can significantly worsen asthma. Practice the 4-7-8 breathing exercise in the Breathing Coach section to help manage stress levels.');
+  if (trigs.some(t => t.includes('Dust')||t.includes('Dander')||t.includes('Mold'))) tips.push('Indoor allergens detected. Vacuum regularly with a HEPA filter, use allergen-proof covers on bedding, and consider an air purifier.');
+  if (trigs.some(t => t.includes('Smoke')||t.includes('Pollution')||t.includes('Chemicals'))) tips.push('Air quality triggers identified. Stay indoors on poor air quality days, wear a mask if necessary, and avoid enclosed spaces with chemical fumes.');
+  if (trigs.some(t => t.includes('Cold Air'))) tips.push('Cold air is a common asthma trigger. Breathe through a scarf in cold weather and pre-medicate with your rescue inhaler before going outdoors in winter.');
+
+  // Sleep
+  if (entry.sleep === '😵 Woken by symptoms') {
+    tips.push('Night waking due to symptoms is a sign of poorly controlled asthma. Discuss nocturnal symptoms with your doctor — your treatment plan may need adjustment.');
+  }
+
+  // Stress + mood
+  if (+entry.stress >= 7) tips.push('High stress levels can directly trigger or worsen asthma. Try the guided breathing exercises and consider relaxation techniques before bed.');
+  if (+entry.mood <= 3) tips.push('Low mood alongside physical symptoms can be draining. Reach out to a trusted person or healthcare provider if you feel overwhelmed.');
+
+  // PEF zone
+  if (entry.pef && pefBest) {
+    const pct = +entry.pef / pefBest;
+    if (pct < 0.5) tips.push('Your PEF reading is in the RED zone (below 50% of personal best). This is a medical emergency — use your rescue inhaler and seek help immediately.');
+    else if (pct < 0.8) tips.push('Your PEF reading is in the YELLOW zone. Take your rescue inhaler as needed and monitor closely. Contact your doctor if it does not improve.');
+  }
+
+  // SpO2
+  if (entry.spo2 && +entry.spo2 < 95) tips.push(`Your SpO₂ of ${entry.spo2}% is below the normal range. Seek medical attention if it drops below 92% or if you feel very breathless.`);
+
+  // General tip if few tips
+  if (tips.length < 3) tips.push('Keep logging daily to help identify your personal trigger patterns over time.');
+
+  return { risk, tips };
+}
+
+function submitLog() {
+  const sev = +document.getElementById('l-severity').value;
+  const symptoms = getSelected('symptom-chips');
+  const triggers = getSelected('trigger-chips');
+  if (symptoms.length === 0 && triggers.length === 0) { alert('Please select at least one symptom or trigger.'); return; }
+
+  const entry = {
+    id: Date.now(),
+    date: document.getElementById('l-date').value,
+    time: document.getElementById('l-time').value,
+    period: document.getElementById('l-period').value,
+    severity: sev, symptoms, triggers,
+    location: document.getElementById('l-location').value,
+    weather: document.getElementById('l-weather').value,
+    temp: document.getElementById('l-temp').value,
+    humidity: document.getElementById('l-humidity').value,
+    activity: document.getElementById('l-activity').value,
+    sleep: document.getElementById('l-sleep').value,
+    rescue: document.getElementById('l-rescue').value,
+    controller: document.getElementById('l-controller').value,
+    steroids: document.getElementById('l-steroids').value,
+    mood: document.getElementById('l-mood').value,
+    stress: document.getElementById('l-stress').value,
+    energy: document.getElementById('l-energy').value,
+    pef: document.getElementById('l-pef').value,
+    spo2: document.getElementById('l-spo2').value,
+    hr: document.getElementById('l-hr').value,
+    notes: document.getElementById('l-notes').value,
+  };
+
+  logs.unshift(entry);
+  localStorage.setItem('pt_logs', JSON.stringify(logs));
+
+  if (entry.pef) {
+    pefLogs.unshift({val:+entry.pef,type:'Entry',date:entry.date,time:entry.time,id:Date.now()+1});
+    localStorage.setItem('pt_pef', JSON.stringify(pefLogs));
+    updateSidebarPEF();
+  }
+
+  const { risk, tips } = analyzeEntry(entry);
+  entry.risk = risk;
+  localStorage.setItem('pt_logs', JSON.stringify(logs));
+
+  const riskBadge = risk==='high'?'<span class="zone-indicator zone-red">🔴 High Risk</span>':risk==='moderate'?'<span class="zone-indicator zone-amber">⚠️ Moderate Risk</span>':'<span class="zone-indicator zone-green">✅ Low Risk</span>';
+  document.getElementById('ai-risk-badge').innerHTML = riskBadge;
+  document.getElementById('ai-body').innerHTML = tips.map(t=>`<div class="ai-tip"><div class="ai-bullet">▸</div><div>${t}</div></div>`).join('');
+  document.getElementById('ai-result').className = 'ai-result visible';
+  document.getElementById('ai-result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── PEF ────────────────────────────────────────────
+function logPEF() {
+  const val=+document.getElementById('pef-val').value;
+  const type=document.getElementById('pef-type').value;
+  if(!val){alert('Enter a PEF value.');return;}
+  pefLogs.unshift({val,type,date:new Date().toISOString().split('T')[0],time:new Date().toTimeString().slice(0,5),id:Date.now()});
+  localStorage.setItem('pt_pef',JSON.stringify(pefLogs));
+  updateSidebarPEF();
+  let zoneHtml='';
+  if(pefBest){const pct=val/pefBest;zoneHtml=pct>=0.8?'<span class="zone-indicator zone-green">🟢 Green Zone – '+((pct*100).toFixed(0))+'% of best</span>':pct>=0.5?'<span class="zone-indicator zone-amber">🟡 Yellow Zone – '+((pct*100).toFixed(0))+'% of best</span>':'<span class="zone-indicator zone-red">🔴 Red Zone – Seek care!</span>';}
+  document.getElementById('pef-zone-result').innerHTML=zoneHtml;
+  document.getElementById('pef-val').value='';
+  renderPEFView();
+}
+
+function renderPEFView(){
+  if(pefBest) document.getElementById('pef-best').value=pefBest;
+  const histEl=document.getElementById('pef-history');
+  histEl.innerHTML=pefLogs.slice(0,10).map(p=>{
+    let zoneCls='',zone='';
+    if(pefBest){const pct=p.val/pefBest;if(pct>=0.8){zone='Green';zoneCls='tag-green';}else if(pct>=0.5){zone='Yellow';zoneCls='tag-amber';}else{zone='Red';zoneCls='tag-red';}}
+    return `<div class="log-row"><span class="log-date">${p.date} ${p.time}</span><span style="font-size:12px;font-weight:600;color:var(--cyan)">${p.val} L/min</span><span style="font-size:12px;color:var(--text-muted)">${p.type}</span>${zone?`<span class="tag ${zoneCls}" style="margin-left:auto;">${zone}</span>`:''}</div>`;
+  }).join('')||'<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:12px;">No PEF readings yet.</div>';
+  if(pefChart) pefChart.destroy();
+  const recent=[...pefLogs].reverse().slice(-14);
+  const ctx=document.getElementById('pef-chart').getContext('2d');
+  const datasets=[{label:'PEF (L/min)',data:recent.map(p=>p.val),borderColor:'#00d4ff',backgroundColor:'rgba(0,212,255,0.08)',fill:true,tension:0.4,pointBackgroundColor:recent.map(v=>pefBest?(v.val/pefBest>=0.8?'#00e5a0':v.val/pefBest>=0.5?'#ffb347':'#ff5c7a'):'#00d4ff'),pointRadius:5}];
+  if(pefBest){datasets.push({label:'Green (80%)',data:recent.map(()=>pefBest*0.8),borderColor:'rgba(0,229,160,0.5)',borderDash:[5,5],pointRadius:0,fill:false});datasets.push({label:'Red (50%)',data:recent.map(()=>pefBest*0.5),borderColor:'rgba(255,92,122,0.5)',borderDash:[5,5],pointRadius:0,fill:false});}
+  pefChart=new Chart(ctx,{type:'line',data:{labels:recent.map(p=>p.date),datasets},options:{responsive:true,plugins:{legend:{labels:{color:'#7a8aa0',font:{size:11}}}},scales:{x:{ticks:{color:'#7a8aa0',font:{size:10},maxRotation:45},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#7a8aa0'},grid:{color:'rgba(255,255,255,0.04)'},beginAtZero:false}}}});
+}
+
+function updateSidebarPEF(){
+  if(!pefLogs.length) return;
+  const last=pefLogs[0];
+  document.getElementById('sidebar-pef').textContent=last.val+' L/min';
+  if(pefBest){const pct=last.val/pefBest;document.getElementById('sidebar-zone').textContent=pct>=0.8?'🟢 Green Zone':pct>=0.5?'🟡 Yellow Zone':'🔴 Red Zone';}
+  else document.getElementById('sidebar-zone').textContent='Set personal best';
+}
+
+// ── MEDICATIONS ────────────────────────────────────
+function showAddMed(){document.getElementById('add-med-form').style.display='block';}
+function saveMedication(){
+  const name=document.getElementById('med-name').value.trim();
+  if(!name){alert('Enter a name.');return;}
+  medications.push({id:Date.now(),name,type:document.getElementById('med-type').value,dose:document.getElementById('med-dose').value,freq:document.getElementById('med-freq').value,times:document.getElementById('med-times').value,doctor:document.getElementById('med-doctor').value,adherence:[]});
+  localStorage.setItem('pt_meds',JSON.stringify(medications));
+  document.getElementById('add-med-form').style.display='none';
+  renderMedications();renderTodayMeds();
+  ['med-name','med-dose','med-times','med-doctor'].forEach(id=>document.getElementById(id).value='');
+}
+function renderMedications(){
+  const el=document.getElementById('meds-list');
+  if(!medications.length){el.innerHTML='<div class="card" style="text-align:center;padding:40px;color:var(--text-muted);"><div style="font-size:40px;margin-bottom:12px;">💊</div>No medications added yet.</div>';return;}
+  el.innerHTML=medications.map(m=>`<div class="card" style="margin-bottom:14px;"><div style="display:flex;align-items:flex-start;justify-content:space-between;"><div><div style="font-size:16px;font-weight:700;">${m.name}</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px;">${m.type} · ${m.dose||'–'} · ${m.freq}</div>${m.times?`<div style="font-size:12px;color:var(--cyan);">⏰ ${m.times}</div>`:''}</div><button class="btn btn-danger" style="font-size:11px;padding:6px 10px;" onclick="deleteMed(${m.id})">🗑 Remove</button></div></div>`).join('');
+}
+function deleteMed(id){medications=medications.filter(m=>m.id!==id);localStorage.setItem('pt_meds',JSON.stringify(medications));renderMedications();renderTodayMeds();}
+function renderTodayMeds(){
+  const el=document.getElementById('today-meds-list');
+  if(!medications.length){el.innerHTML='<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">No medications added.<br>Set up in Medications tab.</div>';return;}
+  const todayKey='adherence_'+new Date().toISOString().split('T')[0];
+  el.innerHTML=medications.map(m=>{const done=(m.adherence||[]).includes(todayKey);return`<div class="med-item"><div class="med-check ${done?'checked':''}" onclick="toggleMedAdherence(${m.id},'${todayKey}',this)">${done?'✓':''}</div><div><div class="med-name">${m.name}</div><div class="med-dose">${m.dose||''} · ${m.freq}</div></div><div class="med-time">${m.times||''}</div></div>`;}).join('');
+}
+function toggleMedAdherence(id,key,el){
+  const med=medications.find(m=>m.id===id);if(!med)return;if(!med.adherence)med.adherence=[];
+  if(med.adherence.includes(key)){med.adherence=med.adherence.filter(k=>k!==key);el.className='med-check';el.textContent='';}
+  else{med.adherence.push(key);el.className='med-check checked';el.textContent='✓';}
+  localStorage.setItem('pt_meds',JSON.stringify(medications));
+}
+
+// ── DASHBOARD ──────────────────────────────────────
+function updateDashboard(){
+  document.getElementById('s-logs').textContent=logs.length;
+  document.getElementById('s-logs-sub').textContent=logs.length?`Last: ${logs[0].date}`:'Start logging today';
+  if(pefLogs.length){const avg=(pefLogs.slice(0,7).reduce((s,p)=>s+p.val,0)/Math.min(pefLogs.length,7)).toFixed(0);document.getElementById('s-pef').textContent=avg;document.getElementById('s-pef-sub').textContent='7-day average';}
+  if(logs.length){document.getElementById('s-sev').textContent=(logs.reduce((s,l)=>s+l.severity,0)/logs.length).toFixed(1);document.getElementById('s-sev-sub').textContent='Across all logs';}
+  const weekAgo=new Date();weekAgo.setDate(weekAgo.getDate()-7);
+  const rc=logs.filter(l=>new Date(l.date+'T12:00:00')>=weekAgo&&l.rescue&&l.rescue!=='No').length;
+  document.getElementById('s-rescue').textContent=rc;
+  document.getElementById('s-rescue-sub').textContent=rc>2?'⚠️ Consider contacting doctor':'Past 7 days';
+  renderAlerts();renderTodayMeds();renderHeatmap();
+}
+
+function renderAlerts(){
+  const el=document.getElementById('alerts-list');
+  const alerts=[];
+  const weekAgo=new Date();weekAgo.setDate(weekAgo.getDate()-7);
+  const last7=logs.filter(l=>new Date(l.date+'T12:00:00')>=weekAgo);
+  const rc=last7.filter(l=>l.rescue!=='No').length;
+  if(rc>=3) alerts.push({type:'red',icon:'🚨',title:'High Rescue Inhaler Use',desc:`Used rescue inhaler ${rc}× in 7 days. Schedule a doctor appointment.`});
+  const hs=last7.filter(l=>l.severity>=7).length;
+  if(hs>=2) alerts.push({type:'red',icon:'⚠️',title:'Frequent Severe Episodes',desc:`${hs} high-severity episodes this week. Consider stepping up treatment.`});
+  const ms=last7.filter(l=>l.controller==='No – forgot').length;
+  if(ms>=2) alerts.push({type:'amber',icon:'💊',title:'Missed Controller Medication',desc:`Missed controller medication ${ms} times this week.`});
+  if(!alerts.length) alerts.push({type:'green',icon:'✅',title:'All clear',desc:'No urgent alerts. Keep logging to see personalized warnings.'});
+  el.innerHTML=alerts.map(a=>`<div class="alert-item ${a.type}"><div class="alert-icon">${a.icon}</div><div><div class="alert-title">${a.title}</div><div class="alert-desc">${a.desc}</div></div></div>`).join('');
+}
+
+function renderHeatmap(){
+  const el=document.getElementById('heatmap');
+  let cells='';
+  for(let i=27;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const ds=d.toISOString().split('T')[0];
+    const dl=logs.filter(l=>l.date===ds);
+    let h=0;if(dl.length){const ms=Math.max(...dl.map(l=>l.severity));h=ms>=7?3:ms>=4?2:1;}
+    cells+=`<div class="heatmap-cell h${h}" title="${ds}: ${dl.length?'Severity '+Math.max(...dl.map(l=>l.severity)):'No log'}"></div>`;
+  }
+  el.innerHTML=cells;
+}
+
+function renderDashboardCharts(){
+  const ctx=document.getElementById('trend-chart').getContext('2d');
+  if(trendChart) trendChart.destroy();
+  const recent=[...logs].reverse().slice(-14);
+  if(!recent.length){ctx.fillStyle='#7a8aa0';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('Log entries to see your trend',ctx.canvas.width/2,80);return;}
+  trendChart=new Chart(ctx,{type:'line',data:{labels:recent.map(l=>l.date),datasets:[{label:'Severity',data:recent.map(l=>l.severity),borderColor:'#00d4ff',backgroundColor:'rgba(0,212,255,0.1)',fill:true,tension:0.4,pointBackgroundColor:recent.map(l=>l.severity>=7?'#ff5c7a':l.severity>=4?'#ffb347':'#00e5a0'),pointRadius:5}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#7a8aa0',font:{size:10},maxRotation:45},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#7a8aa0'},grid:{color:'rgba(255,255,255,0.04)'},min:0,max:10}}}});
+}
+
+// ── HISTORY ────────────────────────────────────────
+function renderHistory(){
+  const filter=document.getElementById('hist-filter').value;
+  let filtered=filter==='high'?logs.filter(l=>l.severity>=7):filter==='rescue'?logs.filter(l=>l.rescue&&l.rescue!=='No'):logs;
+  const el=document.getElementById('history-list');
+  if(!filtered.length){el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text-muted);">No entries match.</div>';return;}
+  el.innerHTML=filtered.map(l=>`<div class="log-row"><span class="log-date">${l.date} · ${l.period||''}</span><span class="log-sev-pill tag ${l.severity>=7?'tag-red':l.severity>=4?'tag-amber':'tag-green'}">Sev ${l.severity}</span><div class="log-triggers">${l.triggers.slice(0,3).map(t=>`<span class="log-tag">${t}</span>`).join('')}${l.symptoms.slice(0,2).map(s=>`<span class="log-tag" style="background:rgba(255,92,122,0.08);color:var(--red);border-color:rgba(255,92,122,0.15);">${s}</span>`).join('')}</div>${l.pef?`<span class="log-pef">💨 ${l.pef} L/min</span>`:''}</div>`).join('');
+}
+
+// ── TRIGGER ANALYSIS ───────────────────────────────
+function renderTriggerView(){
+  const el=document.getElementById('top-triggers-list');
+  if(!logs.length){el.innerHTML='<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">Log entries to see patterns</div>';return;}
+  const counts={};
+  logs.forEach(l=>l.triggers.forEach(t=>{counts[t]=(counts[t]||0)+1;}));
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max=sorted[0]?.[1]||1;
+  el.innerHTML=sorted.slice(0,8).map(([t,c],i)=>`<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);"><span style="font-size:13px;color:var(--text-dim);min-width:16px;font-weight:700;">${i+1}</span><div style="flex:1;"><div style="font-size:13px;font-weight:600;margin-bottom:4px;">${t}</div><div style="height:5px;background:var(--surface3);border-radius:3px;"><div style="height:100%;width:${(c/max*100).toFixed(0)}%;background:var(--cyan);border-radius:3px;"></div></div></div><span style="font-size:13px;font-weight:700;color:var(--cyan);">${c}</span></div>`).join('');
+  const bad=logs.filter(l=>l.severity>=6);
+  if(bad.length){
+    const temps=bad.filter(l=>l.temp).map(l=>+l.temp);
+    const hums=bad.filter(l=>l.humidity).map(l=>+l.humidity);
+    if(temps.length) document.getElementById('ec-temp').textContent=(temps.reduce((s,v)=>s+v,0)/temps.length).toFixed(0)+'°C';
+    if(hums.length) document.getElementById('ec-hum').textContent=(hums.reduce((s,v)=>s+v,0)/hums.length).toFixed(0)+'%';
+    const acts={};bad.forEach(l=>{if(l.activity)acts[l.activity]=(acts[l.activity]||0)+1;});
+    const ta=Object.entries(acts).sort((a,b)=>b[1]-a[1])[0];
+    if(ta) document.getElementById('ec-act').textContent=ta[0].replace(/^[^\s]+ /,'').slice(0,10);
+  }
+  if(timeChart) timeChart.destroy();
+  const periods=['Morning','Afternoon','Evening','Night'];
+  const ctx=document.getElementById('time-chart').getContext('2d');
+  timeChart=new Chart(ctx,{type:'bar',data:{labels:periods,datasets:[{label:'Episodes',data:periods.map(p=>logs.filter(l=>l.period===p).length),backgroundColor:['rgba(0,212,255,0.6)','rgba(255,179,71,0.6)','rgba(167,139,250,0.6)','rgba(0,229,160,0.4)'],borderColor:['#00d4ff','#ffb347','#a78bfa','#00e5a0'],borderWidth:1.5,borderRadius:8}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#7a8aa0'},grid:{display:false}},y:{ticks:{color:'#7a8aa0'},grid:{color:'rgba(255,255,255,0.04)'},beginAtZero:true}}}});
+}
+
+function generateTriggerReport(){
+  const el=document.getElementById('trigger-ai-report');
+  if(!logs.length){el.innerHTML='<span style="color:var(--amber)">Log at least one entry to generate a report.</span>';return;}
+  const counts={};
+  logs.forEach(l=>l.triggers.forEach(t=>{counts[t]=(counts[t]||0)+1;}));
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const total=logs.length;
+  const avgSev=(logs.reduce((s,l)=>s+l.severity,0)/total).toFixed(1);
+  const highDays=logs.filter(l=>l.severity>=7).length;
+  const periods=['Morning','Afternoon','Evening','Night'];
+  const peakPeriod=periods.reduce((a,b)=>logs.filter(l=>l.period===b).length>logs.filter(l=>l.period===a).length?b:a);
+
+  let html='';
+  html+=`<div class="ai-tip"><div class="ai-bullet">▸</div><div><strong>Overview:</strong> Based on ${total} log entries, your average symptom severity is ${avgSev}/10, with ${highDays} high-severity episodes (7+). Most episodes occur in the <strong>${peakPeriod}</strong>.</div></div>`;
+
+  if(sorted.length){
+    const top3=sorted.slice(0,3).map(([t])=>t).join(', ');
+    html+=`<div class="ai-tip"><div class="ai-bullet">▸</div><div><strong>Top Triggers:</strong> Your most frequent triggers are ${top3}. Focus avoidance strategies on these first.</div></div>`;
+  }
+
+  const rescueCt=logs.filter(l=>l.rescue&&l.rescue!=='No').length;
+  html+=`<div class="ai-tip"><div class="ai-bullet">▸</div><div><strong>Medication Use:</strong> Rescue inhaler was used in ${rescueCt} of ${total} logged episodes (${((rescueCt/total)*100).toFixed(0)}%). ${rescueCt/total>0.3?'This is relatively high — discuss with your doctor about adjusting your treatment plan.':'Good control. Keep consistent with your controller medication.'}</div></div>`;
+
+  if(sorted.some(([t])=>t.includes('Pollen')||t.includes('Dust')||t.includes('Dander')))
+    html+=`<div class="ai-tip"><div class="ai-bullet">▸</div><div><strong>Allergen Strategy:</strong> Allergens appear frequently in your logs. Consider allergy testing, HEPA air purifiers, and daily antihistamines during high-pollen seasons.</div></div>`;
+  if(sorted.some(([t])=>t.includes('Exercise')))
+    html+=`<div class="ai-tip"><div class="ai-bullet">▸</div><div><strong>Exercise Management:</strong> Exercise is a noted trigger. Pre-treat with rescue inhaler 15 min before activity, warm up slowly, and choose low-intensity activities on high-symptom days.</div></div>`;
+
+  html+=`<div class="ai-tip"><div class="ai-bullet">▸</div><div><strong>Questions for your Doctor:</strong> Should I step up treatment? Is my current controller medication sufficient? Should I consider allergy testing? Are there any seasonal patterns in my data?</div></div>`;
+
+  el.innerHTML=html;
+}
+
+// ── BREATHING ──────────────────────────────────────
+let breatheTimer=null,breatheCycles=0,breatheRunning=false;
+function startBreathing(){if(breatheRunning)return;breatheRunning=true;breatheCycles=0;runBreatheCycle();}
+function runBreatheCycle(){
+  if(!breatheRunning)return;
+  const circle=document.getElementById('breathe-circle');
+  const label=document.getElementById('breathe-label');
+  const countEl=document.getElementById('breathe-count');
+  const phase=document.getElementById('breathe-phase');
+  label.style.display='none';countEl.style.display='block';
+  phase.textContent='Breathe IN slowly…';countEl.textContent='4';
+  circle.style.animation='none';circle.offsetHeight;circle.style.animation='breatheIn 4s ease-in-out forwards';
+  let c=4;const tick=setInterval(()=>{c--;countEl.textContent=c||'';},1000);
+  breatheTimer=setTimeout(()=>{
+    clearInterval(tick);
+    phase.textContent='Hold your breath…';circle.style.animation='none';let h=7;countEl.textContent=h;
+    const ht=setInterval(()=>{h--;countEl.textContent=h||'';},1000);
+    setTimeout(()=>{
+      clearInterval(ht);
+      phase.textContent='Breathe OUT slowly…';circle.style.animation='none';circle.offsetHeight;circle.style.animation='breatheOut 8s ease-in-out forwards';
+      let e=8;countEl.textContent=e;
+      const et=setInterval(()=>{e--;countEl.textContent=e||'';},1000);
+      setTimeout(()=>{clearInterval(et);breatheCycles++;document.getElementById('breathe-cycles').textContent=breatheCycles;circle.style.animation='none';if(breatheRunning)runBreatheCycle();},8000);
+    },7000);
+  },4000);
+}
+function stopBreathing(){breatheRunning=false;clearTimeout(breatheTimer);const c=document.getElementById('breathe-circle');c.style.animation='none';document.getElementById('breathe-label').style.display='block';document.getElementById('breathe-label').textContent='TAP TO START';document.getElementById('breathe-count').style.display='none';document.getElementById('breathe-phase').textContent='';}
+const exerciseContent={
+  diaphragmatic:`<strong style="color:var(--text)">Diaphragmatic Breathing</strong><br>Strengthens your diaphragm and improves oxygen exchange.<br><br><strong style="color:var(--cyan)">How:</strong><br>1. Lie on your back, knees bent<br>2. One hand on chest, one on belly<br>3. Inhale 3–4s through nose, belly rises<br>4. Exhale 6–8s through pursed lips<br>5. Repeat 5–10 times, 2–3× daily<br><br><span style="color:var(--green)">✅ Best for:</span> Daily strengthening`,
+  pursed:`<strong style="color:var(--text)">Pursed Lip Breathing</strong><br>Keeps airways open and slows breathing rate.<br><br><strong style="color:var(--cyan)">How:</strong><br>1. Relax neck and shoulders<br>2. Inhale through nose (2 counts)<br>3. Pucker lips as if whistling<br>4. Exhale slowly (4 counts)<br>5. Repeat as needed<br><br><span style="color:var(--green)">✅ Best for:</span> Shortness of breath`,
+  box:`<strong style="color:var(--text)">Box Breathing</strong><br>Calms the nervous system and reduces stress-triggered asthma.<br><br><strong style="color:var(--cyan)">How:</strong><br>1. Sit upright<br>2. Exhale completely<br>3. Inhale 4 counts<br>4. Hold 4 counts<br>5. Exhale 4 counts<br>6. Hold 4 counts<br>7. Repeat 4 times<br><br><span style="color:var(--green)">✅ Best for:</span> Stress-triggered asthma`
+};
+function switchExercise(el,key){document.querySelectorAll('.inner-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');document.getElementById('exercise-content').innerHTML=exerciseContent[key];}
+
+// ── REPORTS ────────────────────────────────────────
+function updateReports(){
+  const ago=new Date();ago.setDate(ago.getDate()-30);
+  const recent=logs.filter(l=>new Date(l.date+'T12:00:00')>=ago);
+  document.getElementById('r-logs').textContent=recent.length;
+  if(recent.length){
+    document.getElementById('r-avg').textContent=(recent.reduce((s,l)=>s+l.severity,0)/recent.length).toFixed(1);
+    document.getElementById('r-attacks').textContent=recent.filter(l=>l.severity>=7).length;
+    document.getElementById('r-rescue').textContent=recent.filter(l=>l.rescue&&l.rescue!=='No').length;
+  }
+}
+
+function generateReport(){
+  const el=document.getElementById('ai-report-content');
+  const ago=new Date();ago.setDate(ago.getDate()-30);
+  const recent=logs.filter(l=>new Date(l.date+'T12:00:00')>=ago);
+  if(!recent.length){el.textContent='No logs found for the past 30 days.';return;}
+
+  const avgSev=(recent.reduce((s,l)=>s+l.severity,0)/recent.length).toFixed(1);
+  const highDays=recent.filter(l=>l.severity>=7).length;
+  const rescueCt=recent.filter(l=>l.rescue&&l.rescue!=='No').length;
+  const missed=recent.filter(l=>l.controller==='No – forgot').length;
+  const counts={};recent.forEach(l=>l.triggers.forEach(t=>{counts[t]=(counts[t]||0)+1;}));
+  const topTriggers=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t])=>t).join(', ')||'none identified';
+  const doc=document.getElementById('doc-name').value||'Doctor';
+  const appt=document.getElementById('doc-appt').value;
+  const control=avgSev<=3&&rescueCt<=2?'Well-Controlled':avgSev<=5?'Partially Controlled':'Poorly Controlled';
+
+  const lines=[
+    `<strong>CLINICAL SUMMARY REPORT</strong>`,
+    `Prepared for: ${doc}${appt?' · Next appointment: '+appt:''}`,
+    `Period: Last 30 days · Total entries: ${recent.length}`,
+    ``,
+    `<strong>Asthma Control Status: <span style="color:${control==='Well-Controlled'?'var(--green)':control==='Partially Controlled'?'var(--amber)':'var(--red)'}">${control}</span></strong>`,
+    ``,
+    `<strong>Symptom Overview:</strong> Average severity ${avgSev}/10 across ${recent.length} recorded episodes. ${highDays} episodes were classified as high-severity (≥7/10).`,
+    ``,
+    `<strong>Medication Use:</strong> Rescue inhaler used in ${rescueCt} episodes. Controller medication missed ${missed} times. ${rescueCt>5?'Frequent rescue use suggests inadequate baseline control.':'Rescue use is within acceptable range.'}`,
+    ``,
+    `<strong>Top Triggers:</strong> ${topTriggers}.`,
+    ``,
+    `<strong>Recommendations for Discussion:</strong>`,
+    `▸ ${rescueCt>5?'Review and potentially step up controller therapy':'Maintain current treatment plan'}`,
+    `▸ ${missed>3?'Discuss adherence strategies for controller medication':'Continue current medication schedule'}`,
+    `▸ Consider trigger avoidance strategies for: ${topTriggers}`,
+    `▸ Review PEF diary if personal best is established`,
+    ``,
+    `<em style="color:var(--text-dim)">This report was generated from patient self-reported data via PulmoTrack Pro.</em>`
+  ];
+  el.innerHTML=lines.map(l=>l?`<div style="padding:4px 0;font-size:13px;line-height:1.7;">${l}</div>`:`<div style="height:8px;"></div>`).join('');
+}
+
+// ── PROFILE ────────────────────────────────────────
+function loadProfile(){
+  if(!profile)return;
+  ['name','age','weight','height','allergies','conditions','since'].forEach(k=>{const e=document.getElementById('p-'+k);if(e&&profile[k])e.value=profile[k];});
+  if(profile.dob) document.getElementById('p-dob').value=profile.dob;
+  if(profile.gender) document.getElementById('p-gender').value=profile.gender;
+  if(profile.asthma) document.getElementById('p-asthma').value=profile.asthma;
+  if(profile.blood) document.getElementById('p-blood').value=profile.blood;
+  if(profile.pefBest){document.getElementById('p-pef-best').value=profile.pefBest;savePEFBest(profile.pefBest);}
+  if(profile.name) document.getElementById('profile-display-name').textContent=profile.name;
+}
+function saveProfile(){
+  profile={name:document.getElementById('p-name').value,dob:document.getElementById('p-dob').value,age:document.getElementById('p-age').value,gender:document.getElementById('p-gender').value,weight:document.getElementById('p-weight').value,height:document.getElementById('p-height').value,asthma:document.getElementById('p-asthma').value,since:document.getElementById('p-since').value,allergies:document.getElementById('p-allergies').value,conditions:document.getElementById('p-conditions').value,pefBest:document.getElementById('p-pef-best').value,blood:document.getElementById('p-blood').value};
+  localStorage.setItem('pt_profile',JSON.stringify(profile));
+  if(profile.name) document.getElementById('profile-display-name').textContent=profile.name;
+  alert('Profile saved ✓');
+}
+</script>
+</body>
+</html>
